@@ -2,7 +2,6 @@ import { motion } from 'framer-motion'
 import { useInView } from 'framer-motion'
 import { useRef, useState } from 'react'
 import { Mail, Github, Gamepad2, Send } from 'lucide-react'
-import emailjs from '@emailjs/browser'
 
 const Contact = () => {
   const ref = useRef(null)
@@ -18,30 +17,31 @@ const Contact = () => {
     setStatus({ type: '', message: '' })
 
     try {
-      // EmailJS 설정 - 나중에 실제 키로 교체 필요
-      const serviceId = 'YOUR_SERVICE_ID'
-      const templateId = 'YOUR_TEMPLATE_ID'
-      const publicKey = 'YOUR_PUBLIC_KEY'
-
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          user_name: formData.name,
-          user_email: formData.email,
-          message: formData.message,
-          to_email: 'junseopark12@naver.com'
+      // Formspree로 전송
+      const response = await fetch('https://formspree.io/f/mwpgdqzy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
         },
-        publicKey
-      )
-
-      setStatus({ 
-        type: 'success', 
-        message: '메시지가 성공적으로 전송되었습니다! 곧 연락드리겠습니다.' 
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          _subject: `포트폴리오 문의 - ${formData.name}`
+        })
       })
-      setFormData({ name: '', email: '', message: '' })
+
+      if (response.ok) {
+        setStatus({ 
+          type: 'success', 
+          message: '메시지가 성공적으로 전송되었습니다! 곧 연락드리겠습니다.' 
+        })
+        setFormData({ name: '', email: '', message: '' })
+      } else {
+        throw new Error('전송 실패')
+      }
     } catch (error) {
-      console.error('EmailJS Error:', error)
+      console.error('Form Error:', error)
       setStatus({ 
         type: 'error', 
         message: '메시지 전송에 실패했습니다. 다시 시도해주세요.' 
